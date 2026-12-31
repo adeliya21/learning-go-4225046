@@ -30,22 +30,22 @@ func toursFromJSON(content string) []Tour {
 	// step 1: create slice
 	tours := make([]Tour, 0)
 
-	// step 2: create decoder and ceck for tokenization
+	// step 2: create decoder and check for tokenization
 	decoder := json.NewDecoder(strings.NewReader(content))
 	_, err := decoder.Token() // checks for JSON consistency formating
 	checkError(err)
 
-	// step 4: crate iterrating var
+	// step 3: crate iterrating var
 	var tour Tour
 
-	// step 5: for loop in JSON content using decoder to append items to slice
+	// step 4: for loop in JSON content using decoder to append items to slice
 	for decoder.More() {
 		err := decoder.Decode(&tour) //parses tour obj and puts its values into matching fields of Tour struct
 		checkError(err)
 		tours = append(tours, tour) 
 	}
 
-	// step 6: return slice
+	// step 5: return slice
 	return tours
 }
 
