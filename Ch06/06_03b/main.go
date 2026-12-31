@@ -12,10 +12,14 @@ import (
 const url = "http://services.explorecalifornia.org/json/tours.php"
 
 func main() {
+	// 1: Get content from HTTP
 	content := readHttpContent()
 	//fmt.Print(content)
 
+	// 2: Get string slice from JSON
 	tours := toursFromJSON(content)
+
+	// 3: For loop through tour slice
 	for _, tour := range tours {
 		price, _ := strconv.ParseFloat(strings.TrimSpace(tour.Price), 16)
 		fmt.Println(tour.Name, price)
@@ -23,25 +27,25 @@ func main() {
 }
 
 func toursFromJSON(content string) []Tour {
-	// create tours slice
+	// step 1: create tours slice
 	tours := make([]Tour, 0)
 
-	// create decoder and ceck for tokenization
+	// step 2: create decoder and ceck for tokenization
 	decoder := json.NewDecoder(strings.NewReader(content))
 	_, err := decoder.Token() // checks for JSON consistency formating
 	checkError(err)
 
-	// crate tour var
+	// step 4: crate tour var
 	var tour Tour
 
-	// for loop in content using decoder to append to tours slice
+	// step 5: for loop in content using decoder to append to tours slice
 	for decoder.More() {
 		err := decoder.Decode(&tour) //parses tour obj and puts its values into matching fields of Tour struct
 		checkError(err)
 		tours = append(tours, tour) 
 	}
 
-	// return tours slice
+	// step 6: return tours slice
 	return tours
 }
 
