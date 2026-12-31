@@ -1,32 +1,67 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
+	"strings"
 )
 
 const url = "http://services.explorecalifornia.org/json/tours.php"
 
 func main() {
 	content := readHttpContent()
-	fmt.Print(content)
+	//fmt.Print(content)
+
+	tours := toursFromJSON(content)
+	for _, tour := range tours {
+		price, _ := strconv.ParseFloat(strings.TrimSpace(tour.Price), 16)
+		fmt.Println(tour.Name, price)
+	}
+}
+
+func toursFromJSON(content string) []Tour {
+	// create tours slice
+	tours := make([]Tour, 0)
+
+	// create decoder and ceck for tokenization
+	decoder := json.NewDecoder(strings.NewReader(content))
+	_, err := decoder.Token() // checks for JSON consistency formating
+	checkError(err)
+
+	// crate tour var
+	var tour Tour
+
+	// for loop in content using decoder to append to tours slice
+	for decoder.More() {
+		err := decoder.Decode(&tour) //parses tour obj and puts its values into matching fields of Tour struct
+		checkError(err)
+		tours = append(tours, tour) 
+	}
+
+	// return tours slice
+	return tours
 }
 
 func readHttpContent() string {
 	fmt.Println("Network requests")
+	// step 1: Create cleint and req
 	client := http.Client{}
 	req, err := http.NewRequest("GET", url, nil)
 	checkError(err)
 
+	// step 2: Set req header
 	req.Header.Set("User-Agent", "")
 
+	// step 3: Get resp and close resp
 	resp, err := client.Do(req)
 	checkError(err)
 	defer resp.Body.Close()
-
 	fmt.Printf("Response type:%T\n", resp)
 
+	// step 4: Save resp into bytes var
 	bytes, err := io.ReadAll(resp.Body)
 	checkError(err)
 	return string(bytes)
@@ -37,4 +72,8 @@ func checkError(err error) {
 	if err != nil {
 		panic(err)
 	}
+}
+
+type Tour struct {
+	Name, Price string
 }
